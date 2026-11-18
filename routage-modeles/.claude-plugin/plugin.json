@@ -1,0 +1,1 @@
+{ "name": "routage-modeles", "version": "0.1.0", "description": "Envoie les sous-tâches simples (recherche, résumé, renommage, vérification) sur Haiku et garde un journal.", "types": "./types/index.d.ts" }

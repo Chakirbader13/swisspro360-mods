@@ -1,0 +1,1 @@
+{ "name": "relais-sessions", "version": "0.1.0", "description": "Envoie le résultat d'une étape à une autre session nommée, qui renvoie ses mises à jour ici.", "types": "./types/index.d.ts" }

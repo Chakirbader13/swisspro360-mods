@@ -1,0 +1,1 @@
+{ "name": "tableau-sessions", "version": "0.1.0", "description": "Panneau à côté du chat : sessions et agents en cours, état et dernière action, mis à jour tout seul.", "types": "./types/index.d.ts" }

@@ -1,0 +1,9 @@
+{
+  "name": "swisspro360-mods",
+  "owner": { "name": "SwissPro360" },
+  "plugins": [
+    { "name": "relais-sessions", "source": "./relais-sessions", "description": "Envoie le résultat d'une étape à une autre session nommée, qui renvoie ses mises à jour." },
+    { "name": "tableau-sessions", "source": "./tableau-sessions", "description": "Panneau à côté du chat : sessions et agents en cours, état et dernière action." },
+    { "name": "routage-modeles", "source": "./routage-modeles", "description": "Envoie recherches, résumés, renommages et vérifications rapides sur Haiku, avec journal." }
+  ]
+}
