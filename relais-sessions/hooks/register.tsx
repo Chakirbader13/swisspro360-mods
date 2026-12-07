@@ -42,12 +42,31 @@ async function maSession($: EngineInterface): Promise<Session> {
   return { id: s.id, title: s.title }
 }
 
-async function mesSessions($: EngineInterface): Promise<Session[]> {
-  const brut = jsonDe(await appeler($, 'list_sessions', { mine: true, limit: 100 })) as {
-    ccr?: { data?: Session[] }
-    data?: Session[]
+type Page = { data?: Session[]; has_more?: boolean; last_id?: string }
+
+/** Nombre maximal de pages de 100 sessions parcourues, soit les 2 000 dernières sessions. */
+const PAGES_MAX = 20
+
+/**
+ * Parcourt les sessions du propriétaire page par page, des plus récentes aux plus anciennes.
+ * S'arrête dès qu'un titre correspond exactement au nom cherché, ou à la fin de l'historique.
+ * Un titre seulement « contenu » oblige à tout parcourir, pour détecter les doublons.
+ */
+async function mesSessions($: EngineInterface, nom: string): Promise<Session[]> {
+  const bas = nom.trim().toLowerCase()
+  const toutes: Session[] = []
+  let apres: string | undefined
+  for (let i = 0; i < PAGES_MAX; i++) {
+    const args: Record<string, unknown> = { mine: true, limit: 100 }
+    if (apres) args.after_id = apres
+    const brut = jsonDe(await appeler($, 'list_sessions', args)) as { ccr?: Page } & Page
+    const page = brut.ccr ?? brut
+    toutes.push(...(page.data ?? []))
+    if (toutes.some(s => (s.title ?? '').toLowerCase() === bas)) break
+    if (!page.has_more || !page.last_id) break
+    apres = page.last_id
   }
-  return brut.ccr?.data ?? brut.data ?? []
+  return toutes
 }
 
 /** Trouve la session visée : identifiant exact, titre exact, puis titre qui contient le nom. */
@@ -88,7 +107,9 @@ async function envoyer(
   if (!corps) throw new Error('rien à envoyer : donne un texte ou un fichier.')
 
   const moi = await maSession($)
-  const cible = trouver(await mesSessions($), nom, moi.id)
+  // Un identifiant session_… se passe de la recherche dans l'historique.
+  const liste = nom.trim().startsWith('session_') ? [] : await mesSessions($, nom)
+  const cible = trouver(liste, nom, moi.id)
   const message = [
     `Message de la session « ${moi.title ?? moi.id} » (${moi.id}), envoyé à la demande de son propriétaire.`,
     `Pour répondre ou envoyer tes mises à jour, appelle send_message avec session_id ${moi.id}.`,
